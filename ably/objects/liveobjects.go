@@ -115,6 +115,8 @@ type Data struct {
 	Bytes    []byte   `json:"bytes,omitempty" codec:"bytes,omitempty"`
 	Number   *float64 `json:"number,omitempty" codec:"number,omitempty"`
 	String   *string  `json:"string,omitempty" codec:"string,omitempty"`
+	// JSON is a JSON value, encoded as a string.
+	JSON *string `json:"json,omitempty" codec:"json,omitempty"`
 }
 
 type Map struct {
