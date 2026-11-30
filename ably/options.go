@@ -359,6 +359,12 @@ type clientOptions struct {
 	// The default is true (TO3f).
 	NoBinaryProtocol bool
 
+	// NoReconnect when set to true, fails the connection rather than
+	// reconnecting when it can't connect or its transport fails. It is not
+	// part of the spec: load tests use it to keep failed connections from
+	// adding to the load.
+	NoReconnect bool
+
 	// IdempotentRESTPublishing when set to true, enables idempotent publishing by assigning a
 	// unique message ID client-side, allowing the Ably servers to discard automatic publish retries
 	// following a failure such as a network fault.
@@ -1307,6 +1313,13 @@ func WithTLSPort(port int) ClientOption {
 func WithUseBinaryProtocol(use bool) ClientOption {
 	return func(os *clientOptions) {
 		os.NoBinaryProtocol = !use
+	}
+}
+
+// WithNoReconnect is used for setting NoReconnect using [ably.ClientOption].
+func WithNoReconnect(noReconnect bool) ClientOption {
+	return func(os *clientOptions) {
+		os.NoReconnect = noReconnect
 	}
 }
 

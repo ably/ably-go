@@ -243,7 +243,13 @@ type connArgs struct {
 	gen uint32
 }
 
+// errNoReconnect fails a connection that would reconnect, with NoReconnect.
+var errNoReconnect = errors.New("connection failed rather than reconnecting, as NoReconnect is set")
+
 func (c *Connection) reconnect(arg connArgs) (result, error) {
+	if c.opts.NoReconnect {
+		return nil, c.setStateUnlessClosing(arg.gen, ConnectionStateFailed, errNoReconnect, 0)
+	}
 	c.mtx.Lock()
 
 	if arg.connDetails != nil && c.opts.Now().Sub(arg.lastActivityAt) >= time.Duration(arg.connDetails.ConnectionStateTTL+arg.connDetails.MaxIdleInterval) {
@@ -332,7 +338,7 @@ func (c *Connection) connectWithRetryLoop(arg connArgs) (result, error) {
 	if err == nil || err == errClosedWhileReconnecting {
 		return res, err
 	}
-	if arg.dialOnce || !recoverable(err) {
+	if arg.dialOnce || c.opts.NoReconnect || !recoverable(err) {
 		return nil, c.setStateUnlessClosing(arg.gen, ConnectionStateFailed, err, 0)
 	}
 
